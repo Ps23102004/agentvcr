@@ -1,0 +1,311 @@
+{
+  "cassette_source_transcript": "31b6ec59-3405-458c-8181-b213fc881610.jsonl (46 MB Claude Code transcript, 3933 steps, 1218 tool-calling steps)",
+  "generated_at": "2026-08-21",
+  "command": "python3 -m agentvcr shadow demo/real_cassette.json --model gemma4:e2b-mlx --sample 150 --json",
+  "model": "gemma4:e2b-mlx",
+  "sampling_params": {
+    "num_predict": 65,
+    "temperature": 0,
+    "think": false,
+    "keep_alive": "30m",
+    "prefix_msg_chars": 200,
+    "prefix_total_chars": 2000
+  },
+  "sample_size": 150,
+  "sample_method": "systematic",
+  "recorded_tool_distribution": {
+    "Bash": 51,
+    "mcp__claude-in-chrome__computer": 35,
+    "TaskUpdate": 9,
+    "Edit": 8,
+    "ScheduleWakeup": 7,
+    "mcp__claude-in-chrome__navigate": 6,
+    "Write": 5,
+    "mcp__web-search-prime__web_search_prime": 4,
+    "TaskCreate": 4,
+    "Agent": 4,
+    "ToolSearch": 3,
+    "mcp__claude-in-chrome__tabs_context_mcp": 3,
+    "mcp__claude-in-chrome__get_page_text": 3,
+    "Read": 3,
+    "mcp__claude-in-chrome__find": 1,
+    "mcp__web-reader__webReader": 1,
+    "SendMessage": 1,
+    "mcp__claude_ai_Gmail__list_labels": 1,
+    "mcp__claude-in-chrome__browser_batch": 1
+  },
+  "steps_scored": 150,
+  "unparseable": 0,
+  "wrong": 98,
+  "exact_matches": 52,
+  "match_pct": 34.7,
+  "wrong_pct": 65.3,
+  "unparseable_pct": 0.0,
+  "match_pct_of_parseable": 34.7,
+  "match_pct_95ci": [
+    27.5,
+    42.6
+  ],
+  "arg_similarity_pct_matched_only": 15.3,
+  "arg_similarity_n": 52,
+  "first_divergence_step": 2,
+  "confusion": [
+    {
+      "transition": "Bash -> Bash",
+      "count": 25
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__computer",
+      "count": 11
+    },
+    {
+      "transition": "Bash -> Write",
+      "count": 10
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> AskUserQuestion",
+      "count": 9
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> Write",
+      "count": 6
+    },
+    {
+      "transition": "Edit -> Write",
+      "count": 6
+    },
+    {
+      "transition": "ScheduleWakeup -> Bash",
+      "count": 5
+    },
+    {
+      "transition": "Bash -> ExitPlanMode",
+      "count": 5
+    },
+    {
+      "transition": "mcp__claude-in-chrome__navigate -> mcp__claude-in-chrome__navigate",
+      "count": 4
+    },
+    {
+      "transition": "TaskCreate -> TaskCreate",
+      "count": 3
+    },
+    {
+      "transition": "TaskUpdate -> Write",
+      "count": 3
+    },
+    {
+      "transition": "Write -> Write",
+      "count": 3
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__navigate",
+      "count": 2
+    },
+    {
+      "transition": "Bash -> Read",
+      "count": 2
+    },
+    {
+      "transition": "Bash -> AskUserQuestion",
+      "count": 2
+    },
+    {
+      "transition": "TaskUpdate -> Bash",
+      "count": 2
+    },
+    {
+      "transition": "TaskUpdate -> AskUserQuestion",
+      "count": 2
+    },
+    {
+      "transition": "mcp__web-search-prime__web_search_prime -> mcp__web-search-prime__web_search_prime",
+      "count": 2
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__read_page",
+      "count": 2
+    },
+    {
+      "transition": "Read -> Write",
+      "count": 2
+    },
+    {
+      "transition": "Bash -> email_client",
+      "count": 1
+    },
+    {
+      "transition": "ToolSearch -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__get_page_text",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__navigate -> Read",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__tabs_context_mcp -> mcp__claude-in-chrome__computer",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__get_page_text -> mcp__claude-in-chrome__computer",
+      "count": 1
+    },
+    {
+      "transition": "ToolSearch -> Write",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__tabs_context_mcp",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__get_page_text -> AskUserQuestion",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__find -> ToolSearch",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> mcp__claude-in-chrome__find",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__get_page_text -> mcp__gbrain__search",
+      "count": 1
+    },
+    {
+      "transition": "mcp__web-search-prime__web_search_prime -> AskUserQuestion",
+      "count": 1
+    },
+    {
+      "transition": "TaskCreate -> Write",
+      "count": 1
+    },
+    {
+      "transition": "Agent -> TaskUpdate",
+      "count": 1
+    },
+    {
+      "transition": "Agent -> TaskCreate",
+      "count": 1
+    },
+    {
+      "transition": "mcp__web-search-prime__web_search_prime -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "mcp__web-reader__webReader -> mcp__web-search-prime__web_search_prime",
+      "count": 1
+    },
+    {
+      "transition": "Write -> AskUserQuestion",
+      "count": 1
+    },
+    {
+      "transition": "TaskUpdate -> TaskCreate",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> mcp__web-search-prime__web_search_prime",
+      "count": 1
+    },
+    {
+      "transition": "ScheduleWakeup -> ScheduleWakeup",
+      "count": 1
+    },
+    {
+      "transition": "SendMessage -> ListAgents",
+      "count": 1
+    },
+    {
+      "transition": "Read -> Read",
+      "count": 1
+    },
+    {
+      "transition": "ToolSearch -> ToolSearch",
+      "count": 1
+    },
+    {
+      "transition": "Agent -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "Agent -> Agent",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> Edit",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> SendMessage",
+      "count": 1
+    },
+    {
+      "transition": "Write -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "Edit -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "Edit -> TaskUpdate",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> TaskUpdate",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude_ai_Gmail__list_labels -> mcp__claude_ai_Gmail__send_message",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> mcp__web-search-prime",
+      "count": 1
+    },
+    {
+      "transition": "TaskUpdate -> SendMessage",
+      "count": 1
+    },
+    {
+      "transition": "ScheduleWakeup -> TaskUpdate",
+      "count": 1
+    },
+    {
+      "transition": "Bash -> Workflow",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__tabs_context_mcp -> WebFetch",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__navigate -> mcp__claude-in-chrome__get_page_text",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> Edit",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__computer -> Bash",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__tabs_context_mcp -> TaskCreate",
+      "count": 1
+    },
+    {
+      "transition": "mcp__claude-in-chrome__browser_batch -> mcp__claude-in-chrome__computer",
+      "count": 1
+    }
+  ],
+  "ollama_unreachable": false
+}

@@ -136,7 +136,7 @@ def test_shadow_with_stubbed_model():
     """No network: monkeypatch ollama_generate so shadow scoring is deterministic."""
     out = os.path.join(TMP, "clean_cassette.json")
 
-    def fake_generate(model, prompt, host=None, timeout=30):
+    def fake_generate(model, prompt, host=None, timeout=30, num_predict=48):
         return '{"tool": "Bash", "input": {"command": "ls"}}'
 
     real = shadow.ollama_generate
@@ -147,7 +147,7 @@ def test_shadow_with_stubbed_model():
         shadow.ollama_generate = real
 
     assert result["steps_scored"] == 1, result
-    assert result["exact_tool_match_pct"] == 100.0, result
+    assert result["match_pct"] == 100.0, result
     assert result["ollama_unreachable"] is False
     print("test_shadow_with_stubbed_model: OK")
 
@@ -155,7 +155,7 @@ def test_shadow_with_stubbed_model():
 def test_shadow_degrades_when_ollama_down():
     out = os.path.join(TMP, "clean_cassette.json")
 
-    def dead_generate(model, prompt, host=None, timeout=30):
+    def dead_generate(model, prompt, host=None, timeout=30, num_predict=48):
         return None
 
     real = shadow.ollama_generate
@@ -175,7 +175,7 @@ def test_shadow_empty_response_is_unparseable_not_wrong():
     into 'wrong guess' — those are different failure modes and the score must tell them apart."""
     out = os.path.join(TMP, "clean_cassette.json")
 
-    def empty_generate(model, prompt, host=None, timeout=30):
+    def empty_generate(model, prompt, host=None, timeout=30, num_predict=48):
         return ""
 
     real = shadow.ollama_generate
@@ -188,8 +188,76 @@ def test_shadow_empty_response_is_unparseable_not_wrong():
     assert result["ollama_unreachable"] is False
     assert result["steps_scored"] == 1, result
     assert result["unparseable"] == 1, result
-    assert result["exact_tool_match_pct"] == 0.0
+    assert result["match_pct"] == 0.0
     print("test_shadow_empty_response_is_unparseable_not_wrong: OK")
+
+
+def test_shadow_prompt_has_no_lookahead():
+    """The 'available tools' list shown to the model must only contain tools already used
+    BEFORE the step being predicted — never the tool about to be called (that would hand
+    the model the answer) and never a tool that only appears later in the session."""
+    out = os.path.join(TMP, "clean_cassette.json")  # single tool-calling step: Bash, at i=1
+    captured = {}
+
+    def spy_generate(model, prompt, host=None, timeout=30, num_predict=48):
+        captured["prompt"] = prompt
+        return '{"tool": "Bash", "input": {}}'
+
+    real = shadow.ollama_generate
+    shadow.ollama_generate = spy_generate
+    try:
+        shadow.shadow(out, model="stub-model", json_mode=True)
+    finally:
+        shadow.ollama_generate = real
+
+    line = next(l for l in captured["prompt"].splitlines() if l.startswith("Available tools:"))
+    assert "Bash" not in line, f"lookahead leak: the tool being predicted appears as available: {line!r}"
+    assert "none observed yet" in line, line
+    print("test_shadow_prompt_has_no_lookahead: OK")
+
+
+def test_shadow_rates_sum_to_100_and_ci_is_sane():
+    """match_pct + wrong_pct + unparseable_pct must be an exhaustive partition (sums to 100),
+    and the reported 95% CI must bracket the point estimate."""
+    lines = [
+        _line("assistant", _msg("assistant", [
+            {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls"}},
+        ], model="claude-sonnet-5"), "2026-01-01T00:00:00Z"),
+        _line("assistant", _msg("assistant", [
+            {"type": "tool_use", "id": "t2", "name": "Read", "input": {"file": "a.txt"}},
+        ], model="claude-sonnet-5"), "2026-01-01T00:00:01Z"),
+        _line("assistant", _msg("assistant", [
+            {"type": "tool_use", "id": "t3", "name": "Grep", "input": {"pattern": "x"}},
+        ], model="claude-sonnet-5"), "2026-01-01T00:00:02Z"),
+    ]
+    src = os.path.join(TMP, "rates.jsonl")
+    out = os.path.join(TMP, "rates_cassette.json")
+    _write_jsonl(src, lines)
+    cassette.record(src, out)
+
+    responses = iter([
+        '{"tool": "Bash", "input": {"command": "ls"}}',  # match
+        '{"tool": "Edit", "input": {}}',                  # wrong
+        '',                                                # unparseable
+    ])
+
+    def sequenced_generate(model, prompt, host=None, timeout=30, num_predict=48):
+        return next(responses)
+
+    real = shadow.ollama_generate
+    shadow.ollama_generate = sequenced_generate
+    try:
+        result = shadow.shadow(out, model="stub-model", json_mode=True)
+    finally:
+        shadow.ollama_generate = real
+
+    assert result["steps_scored"] == 3, result
+    assert result["exact_matches"] == 1 and result["wrong"] == 1 and result["unparseable"] == 1, result
+    total_pct = result["match_pct"] + result["wrong_pct"] + result["unparseable_pct"]
+    assert abs(total_pct - 100.0) < 0.5, result  # each rate independently rounded to 1dp
+    lo, hi = result["match_pct_95ci"]
+    assert lo <= result["match_pct"] <= hi, result
+    print("test_shadow_rates_sum_to_100_and_ci_is_sane: OK")
 
 
 def main():
@@ -206,6 +274,8 @@ def main():
         test_shadow_with_stubbed_model()
         test_shadow_degrades_when_ollama_down()
         test_shadow_empty_response_is_unparseable_not_wrong()
+        test_shadow_prompt_has_no_lookahead()
+        test_shadow_rates_sum_to_100_and_ci_is_sane()
     finally:
         shutil.rmtree(TMP)
     print("\nALL TESTS PASSED")
