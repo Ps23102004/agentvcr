@@ -169,6 +169,29 @@ def test_shadow_degrades_when_ollama_down():
     print("test_shadow_degrades_when_ollama_down: OK")
 
 
+def test_shadow_empty_response_is_unparseable_not_wrong():
+    """An empty string from the model (e.g. a thinking model with think=True eating its
+    whole budget on hidden reasoning) must be counted as 'unparseable', not silently folded
+    into 'wrong guess' — those are different failure modes and the score must tell them apart."""
+    out = os.path.join(TMP, "clean_cassette.json")
+
+    def empty_generate(model, prompt, host=None, timeout=30):
+        return ""
+
+    real = shadow.ollama_generate
+    shadow.ollama_generate = empty_generate
+    try:
+        result = shadow.shadow(out, model="stub-model", json_mode=True)
+    finally:
+        shadow.ollama_generate = real
+
+    assert result["ollama_unreachable"] is False
+    assert result["steps_scored"] == 1, result
+    assert result["unparseable"] == 1, result
+    assert result["exact_tool_match_pct"] == 0.0
+    print("test_shadow_empty_response_is_unparseable_not_wrong: OK")
+
+
 def main():
     if os.path.isdir(TMP):
         shutil.rmtree(TMP)
@@ -182,6 +205,7 @@ def main():
         test_diff_identical_cassettes_have_no_divergence()
         test_shadow_with_stubbed_model()
         test_shadow_degrades_when_ollama_down()
+        test_shadow_empty_response_is_unparseable_not_wrong()
     finally:
         shutil.rmtree(TMP)
     print("\nALL TESTS PASSED")

@@ -5,7 +5,7 @@ from .cassette import record
 from .diff import diff as diff_cmd
 from .replay import replay as replay_cmd
 from .serve import serve as serve_cmd
-from .shadow import shadow as shadow_cmd
+from .shadow import DEFAULT_MODEL, shadow as shadow_cmd
 
 
 def main(argv=None):
@@ -25,8 +25,9 @@ def main(argv=None):
 
     p_shadow = sub.add_parser("shadow", help="score a local model's next-tool agreement against the recording")
     p_shadow.add_argument("cassette")
-    p_shadow.add_argument("--model", default="gemma4:e4b-mlx")
-    p_shadow.add_argument("--limit", type=int, default=None)
+    p_shadow.add_argument("--model", default=DEFAULT_MODEL)
+    p_shadow.add_argument("--limit", type=int, default=None, help="score only the first N tool-calling steps")
+    p_shadow.add_argument("--sample", type=int, default=None, help="score N steps evenly spread across the whole session (overrides --limit)")
     p_shadow.add_argument("--host", default="http://localhost:11434")
     p_shadow.add_argument("--json", action="store_true")
 
@@ -52,7 +53,7 @@ def main(argv=None):
         return 1 if result["orphans"] else 0
 
     if args.cmd == "shadow":
-        shadow_cmd(args.cassette, model=args.model, limit=args.limit, json_mode=args.json, host=args.host)
+        shadow_cmd(args.cassette, model=args.model, limit=args.limit, sample=args.sample, json_mode=args.json, host=args.host)
         return 0
 
     if args.cmd == "diff":
