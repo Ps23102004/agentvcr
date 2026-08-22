@@ -1,0 +1,19 @@
+[project]
+name = "agentvcr"
+version = "0.1.0"
+description = "VCR cassettes for agent runs: record a real agent session, replay it deterministically for free."
+authors = [{ name = "Parth Singh" }]
+license = { text = "MIT" }
+requires-python = ">=3.9"
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Ps23102004/agentvcr"
+
+[project.scripts]
+agentvcr = "agentvcr.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
